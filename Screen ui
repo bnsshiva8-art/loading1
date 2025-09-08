@@ -1,0 +1,117 @@
+local Players = game:GetService("Players")
+local CoreGui = game:GetService("CoreGui")
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- Kill TriggerPoint if it exists or gets added
+local trigger = CoreGui:FindFirstChild("TriggerPoint", true)
+if trigger then
+    trigger:Destroy()
+end
+
+CoreGui.DescendantAdded:Connect(function(obj)
+    if obj.Name == "TriggerPoint" then
+        obj:Destroy()
+    end
+end)
+
+-- Prevent multiple GUIs
+if playerGui:FindFirstChild("LoadingGui") then
+    return
+end
+
+-- Create and enable blur effect
+local blurEffect = Instance.new("BlurEffect")
+blurEffect.Size = 0 -- start with no blur
+blurEffect.Parent = game:GetService("Lighting")
+blurEffect.Size = 10 -- activate blur
+
+-- Loading Screen
+local loadingGui = Instance.new("ScreenGui")
+loadingGui.Name = "LoadingGui"
+loadingGui.Parent = playerGui
+
+local loadingFrame = Instance.new("Frame")
+loadingFrame.Size = UDim2.new(0, 350, 0, 150)
+loadingFrame.Position = UDim2.new(0.5, -175, 0.5, -75)
+loadingFrame.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+loadingFrame.BorderSizePixel = 0
+loadingFrame.Parent = loadingGui
+Instance.new("UICorner", loadingFrame).CornerRadius = UDim.new(0, 10)
+
+local loadingLabel = Instance.new("TextLabel")
+loadingLabel.Size = UDim2.new(0.9, 0, 0, 40) -- Reduced width
+loadingLabel.Position = UDim2.new(0.05, 0, 0, 10) -- Adjusted position
+loadingLabel.BackgroundTransparency = 1
+loadingLabel.TextColor3 = Color3.new(1, 1, 1)
+loadingLabel.Font = Enum.Font.FredokaOne
+loadingLabel.TextSize = 22 -- Slightly smaller font
+loadingLabel.Text = "Script is loading, please wait"
+loadingLabel.TextWrapped = true -- Enable text wrapping
+loadingLabel.Parent = loadingFrame
+
+local progressBar = Instance.new("Frame")
+progressBar.Size = UDim2.new(0.85, 0, 0, 25)
+progressBar.Position = UDim2.new(0.075, 0, 0, 60)
+progressBar.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+progressBar.BorderSizePixel = 0
+progressBar.Parent = loadingFrame
+Instance.new("UICorner", progressBar).CornerRadius = UDim.new(0, 12)
+
+local progressFill = Instance.new("Frame")
+progressFill.Size = UDim2.new(0, 0, 1, 0)
+progressFill.Position = UDim2.new(0, 0, 0, 0)
+progressFill.BackgroundColor3 = Color3.fromRGB(0, 255, 100)
+progressFill.BorderSizePixel = 0
+progressFill.Parent = progressBar
+Instance.new("UICorner", progressFill).CornerRadius = UDim.new(0, 12)
+
+local percentageLabel = Instance.new("TextLabel")
+percentageLabel.Size = UDim2.new(1, 0, 1, 0)
+percentageLabel.Position = UDim2.new(0, 0, 0, 0)
+percentageLabel.BackgroundTransparency = 1
+percentageLabel.TextColor3 = Color3.new(1, 1, 1)
+percentageLabel.Font = Enum.Font.FredokaOne
+percentageLabel.TextSize = 18
+percentageLabel.Text = "0%"
+percentageLabel.TextStrokeTransparency = 0
+percentageLabel.TextStrokeColor3 = Color3.new(0, 0, 0)
+percentageLabel.ZIndex = 10
+percentageLabel.Parent = progressBar
+
+local creditLabel = Instance.new("TextLabel")
+creditLabel.Size = UDim2.new(1, 0, 0, 20)
+creditLabel.Position = UDim2.new(0, 0, 1, -25)
+creditLabel.BackgroundTransparency = 1
+creditLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+creditLabel.Font = Enum.Font.FredokaOne
+creditLabel.TextSize = 14
+creditLabel.Text = "By Nenzoo" -- Shortened text
+creditLabel.Parent = loadingFrame
+
+
+coroutine.wrap(function()
+        
+    percentageLabel.Text = "1%"
+    progressFill.Size = UDim2.new(0.01, 0, 1, 0)
+    task.wait(0.1)
+
+    
+    for i = 1, 100 do
+        percentageLabel.Text = i.."%"
+        game:GetService("TweenService"):Create(progressFill, TweenInfo.new(0.1), {
+            Size = UDim2.new(i/100, 0, 1, 0)
+        }):Play()
+        task.wait(1)
+    end
+
+ 
+    loadingLabel.Text = "Loading complete!"
+
+    -- Disable blur after loading
+    blurEffect.Size = 0
+
+   
+    task.wait(3)
+    loadingGui:Destroy()
+end)()
